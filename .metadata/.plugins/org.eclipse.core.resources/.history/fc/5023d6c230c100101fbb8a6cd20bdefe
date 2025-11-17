@@ -1,0 +1,60 @@
+package com.hcl.ecommerce.payload;
+
+
+public class PaymentRequestDTO {
+    private String paymentMethod;
+    private String pgPaymentId;
+    private String pgStatus;
+    private String pgResponseMessage;
+    private String pgName;
+	public PaymentRequestDTO() {
+		super();
+		// TODO Auto-generated constructor stub
+	}
+	public PaymentRequestDTO(String paymentMethod, String pgPaymentId, String pgStatus, String pgResponseMessage,
+			String pgName) {
+		super();
+		this.paymentMethod = paymentMethod;
+		this.pgPaymentId = pgPaymentId;
+		this.pgStatus = pgStatus;
+		this.pgResponseMessage = pgResponseMessage;
+		this.pgName = pgName;
+	}
+	public String getPaymentMethod() {
+		return paymentMethod;
+	}
+	public void setPaymentMethod(String paymentMethod) {
+		this.paymentMethod = paymentMethod;
+	}
+	public String getPgPaymentId() {
+		return pgPaymentId;
+	}
+	public void setPgPaymentId(String pgPaymentId) {
+		this.pgPaymentId = pgPaymentId;
+	}
+	public String getPgStatus() {
+		return pgStatus;
+	}
+	public void setPgStatus(String pgStatus) {
+		this.pgStatus = pgStatus;
+	}
+	public String getPgResponseMessage() {
+		return pgResponseMessage;
+	}
+	public void setPgResponseMessage(String pgResponseMessage) {
+		this.pgResponseMessage = pgResponseMessage;
+	}
+	public String getPgName() {
+		return pgName;
+	}
+	public void setPgName(String pgName) {
+		this.pgName = pgName;
+	}
+	@Override
+	public String toString() {
+		return "PaymentRequestDTO [paymentMethod=" + paymentMethod + ", pgPaymentId=" + pgPaymentId + ", pgStatus="
+				+ pgStatus + ", pgResponseMessage=" + pgResponseMessage + ", pgName=" + pgName + "]";
+	}
+    
+    
+}

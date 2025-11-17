@@ -1,0 +1,136 @@
+package com.hcl.ecommerce.controller;
+
+import java.io.IOException;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
+import org.springframework.http.MediaType;
+import com.hcl.ecommerce.payload.ProductRequestDTO;
+import com.hcl.ecommerce.payload.ProductResponseDTO;
+import com.hcl.ecommerce.service.ProductService;
+
+@RestController
+@RequestMapping("/api")
+//@CrossOrigin(origins = "http://localhost:3000")
+public class ProductController {
+
+	@Autowired
+	private ProductService productService;
+
+	@GetMapping("/public/hello")
+	public String helloMethod() {
+		return "Hello World";
+	}	
+
+	@PreAuthorize("hasRole('ADMIN')")
+	@PostMapping("/admin/add-product")
+	public ResponseEntity<ProductResponseDTO> addProduct(@RequestBody ProductRequestDTO productRequest) {
+		ProductResponseDTO savedProduct = productService.addProduct(productRequest);
+		return new ResponseEntity<ProductResponseDTO>(savedProduct, HttpStatus.CREATED);
+	}
+	
+	@GetMapping("/public/get-product/{id}")
+	public ResponseEntity<ProductResponseDTO> getProductById(@PathVariable Long id) {
+		ProductResponseDTO product = productService.getProductById(id);
+		return new ResponseEntity<ProductResponseDTO>(product, HttpStatus.OK);
+	}
+
+	@PreAuthorize("hasRole('ADMIN')")
+	@PutMapping("/admin/update-product/{id}")
+	public ResponseEntity<ProductResponseDTO> updateProduct(@PathVariable Long id,
+			@RequestBody ProductRequestDTO productRequest) {
+		ProductResponseDTO updatedProduct = productService.updateProduct(id, productRequest);
+		return new ResponseEntity<ProductResponseDTO>(updatedProduct, HttpStatus.OK);
+	}
+
+	@GetMapping("/public/get-all-products")
+	public ResponseEntity<List<ProductResponseDTO>> getAllProducts() {
+		List<ProductResponseDTO> products = productService.getAllProducts();
+		return new ResponseEntity<List<ProductResponseDTO>>(products, HttpStatus.OK);
+	}
+	
+	@PreAuthorize("hasRole('ADMIN')")
+	@DeleteMapping("/admin/delete-product/{id}")
+	public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
+		productService.deleteProduct(id);
+		return ResponseEntity.noContent().build();
+	}
+	
+	//localhost:8082/api/products/image/22809cb8-4cd8-4514-b879-0b0da7a29ea1.jpg
+//	@PreAuthorize("hasRole('ADMIN')")	
+//	@PutMapping("/admin/products/{productId}/image")
+//		public ResponseEntity<ProductResponseDTO> updateProductImage(@PathVariable Long productId,
+//				@RequestParam("image") MultipartFile image) throws IOException {
+//			ProductResponseDTO updatedProduct = productService.updateProductImage(productId, image);
+//
+//			return new ResponseEntity<ProductResponseDTO>(updatedProduct, HttpStatus.OK);
+//		}
+//	@PreAuthorize("hasRole('ADMIN')")
+//	@GetMapping("/products/image/{filename}")
+//	public ResponseEntity<Resource> getImage(@PathVariable String filename) throws IOException {
+//	    Path imagePath = Paths.get("images", filename);
+//
+//	    if (!Files.exists(imagePath)) {
+//	        return ResponseEntity.notFound().build();
+//	    }
+//
+//	    Resource resource = new UrlResource(imagePath.toUri());
+//	    String contentType = Files.probeContentType(imagePath);
+//	    return ResponseEntity.ok()
+//	            .contentType(MediaType.parseMediaType(contentType))
+//	            .body(resource);
+//	}
+	@PutMapping(value = "/admin/update-product-image/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	public ResponseEntity<ProductResponseDTO> updateProductImage(@PathVariable Long id,
+			@RequestParam MultipartFile productImage) throws IOException {
+		ProductResponseDTO updatedProduct = productService.updateProductImage(id, productImage);
+		return new ResponseEntity<ProductResponseDTO>(updatedProduct, HttpStatus.OK);
+	}
+ 
+	@GetMapping("/public/get-product-image/{fileName}")
+	public ResponseEntity<Resource> getImage(@PathVariable String fileName) throws IOException {
+		Path imagePath = Paths.get("images", fileName);
+		if (!Files.exists(imagePath)) {
+			return ResponseEntity.notFound().build();
+		}
+		Resource resource = new UrlResource(imagePath.toUri());
+		String contentType = Files.probeContentType(imagePath);
+		return ResponseEntity.ok().contentType(MediaType.parseMediaType(contentType)).body(resource);
+	}
+	
+//	@PreAuthorize("hasRole('ADMIN')")
+//	//localhost:8082/api/public/products/3
+//		@GetMapping("/products/{productId}")
+//		public ResponseEntity<ProductResponseDTO> getProductById(@PathVariable Long productId) {
+//			ProductResponseDTO prod = productService.getProductById(productId);
+//			return new ResponseEntity<ProductResponseDTO>(prod, HttpStatus.OK);
+//		}
+		
+	//localhost:8082/api/public/products/search?keyword=spin
+	@PreAuthorize("hasRole('ADMIN')")
+		@GetMapping("/public/products/search")
+		public ResponseEntity<List<ProductResponseDTO>> searchProducts(@RequestParam("keyword") String keyword) {
+		    List<ProductResponseDTO> result = productService.searchProductByKeyword(keyword);
+		    return ResponseEntity.ok(result);
+		}
+}

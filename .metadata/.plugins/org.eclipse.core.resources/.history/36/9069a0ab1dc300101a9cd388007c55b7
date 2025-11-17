@@ -1,0 +1,1195 @@
+package com.hcl.ecommerce.util;
+
+
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import static org.mockito.ArgumentMatchers.any;
+
+import static org.mockito.ArgumentMatchers.eq;
+
+import static org.mockito.Mockito.*;
+
+
+
+import org.junit.jupiter.api.BeforeEach;
+
+import org.junit.jupiter.api.Test;
+
+import org.junit.jupiter.api.extension.ExtendWith;
+
+import org.mockito.InjectMocks;
+
+import org.mockito.Mock;
+
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import org.modelmapper.ModelMapper;
+
+
+
+import com.hcl.ecommerce.entity.*;
+
+import com.hcl.ecommerce.payload.*;
+
+
+
+import java.time.LocalDate;
+
+import java.time.LocalDateTime;
+
+import java.util.*;
+
+
+
+@ExtendWith(MockitoExtension.class)
+
+class ConverterTest {
+
+
+
+  @Mock
+
+  private ModelMapper modelMapper;
+
+
+
+  @Mock
+
+  private ProductConverter productConverter;
+
+
+
+  @InjectMocks
+
+  private UserConverter userConverter;
+
+
+
+  @InjectMocks
+
+  private ProductConverter productConverterUnderTest;
+
+
+
+  @InjectMocks
+
+  private CartConverter cartConverter;
+
+
+
+  @InjectMocks
+
+  private CartItemConverter cartItemConverter;
+
+
+
+  @InjectMocks
+
+  private OrderConverter orderConverter;
+
+
+
+  @InjectMocks
+
+  private OrderItemConverter orderItemConverter;
+
+
+
+  @InjectMocks
+
+  private PaymentConverter paymentConverter;
+
+
+
+  private User user;
+
+  private Product product;
+
+  private Cart cart;
+
+  private CartItem cartItem;
+
+  private Order order;
+
+  private OrderItem orderItem;
+
+  private Payment payment;
+
+
+
+  @BeforeEach
+
+  void setUp() {
+
+    // Setup User with enum roles
+
+    user = new User();
+
+    user.setUserId(1L);
+
+    user.setUserName("testuser");
+
+    user.setEmail("test@example.com");
+
+    user.setPassword("password");
+
+    user.setAddress("Test Address");
+
+     
+
+    Set<AppRole> roles = new HashSet<>();
+
+    roles.add(AppRole.ROLE_USER);
+
+    user.setRoles(roles);
+
+
+
+    // Setup Product
+
+    product = new Product();
+
+    product.setId(1L);
+
+    product.setProductName("Test Product");
+
+    product.setBrandName("Test Brand");
+
+    product.setCategory(Category.FRUITS);
+
+    product.setPrice(100.0);
+
+    product.setDiscount(10.0);
+
+    product.setSpecialPrice(90.0);
+
+    product.setQuantity(50);
+
+    product.setImage("product.jpg");
+
+
+
+    // Setup Cart
+
+    cart = new Cart();
+
+    cart.setId(1L);
+
+    cart.setUser(user);
+
+    cart.setTotalPrice(180.0);
+
+
+
+    // Setup CartItem
+
+    cartItem = new CartItem();
+
+    cartItem.setCartItemId(1L);
+
+    cartItem.setProduct(product);
+
+    cartItem.setQuantity(2);
+
+    cartItem.setDiscount(10.0);
+
+    cartItem.setProductPrice(90.0);
+
+
+
+    // Setup Order
+
+    order = new Order();
+
+    order.setOrderId(1L);
+
+    order.setEmail("test@example.com");
+
+    order.setOrderDate(LocalDate.now());
+
+    order.setTotalAmount(180.0);
+
+    order.setOrderStatus("PENDING");
+
+    order.setAddress("Test Address");
+
+
+
+    // Setup OrderItem
+
+    orderItem = new OrderItem();
+
+    orderItem.setOrderItemId(1L);
+
+    orderItem.setProduct(product);
+
+    orderItem.setQuantity(2);
+
+    orderItem.setDiscount(10.0);
+
+    orderItem.setOrderedProductPrice(90.0);
+
+
+
+    // Setup Payment
+
+    payment = new Payment();
+
+    payment.setPaymentId(1L);
+
+    payment.setPaymentMethod("CREDIT_CARD");
+
+    payment.setAmount(180.0);
+
+    payment.setCurrency("USD");
+
+    payment.setStatus("SUCCESS");
+
+    payment.setCustomerEmail("test@example.com");
+
+    payment.setCustomerName("Test User");
+
+  }
+
+
+
+  // UserConverter Tests
+
+  @Test
+
+  void testUserConverter_ConvertToResponseDto() {
+
+    // Given
+
+    UserResponseDTO expectedResponse = new UserResponseDTO(1L, "testuser", "test@example.com", "Test Address", user.getRoles());
+
+    when(modelMapper.map(user, UserResponseDTO.class)).thenReturn(expectedResponse);
+
+
+
+    // When
+
+    UserResponseDTO actualResponse = userConverter.convertToResponseDto(user);
+
+
+
+    // Then
+
+    assertNotNull(actualResponse);
+
+    assertEquals(expectedResponse.getUserId(), actualResponse.getUserId());
+
+    assertEquals(expectedResponse.getUserName(), actualResponse.getUserName());
+
+    assertEquals(expectedResponse.getEmail(), actualResponse.getEmail());
+
+    assertEquals(expectedResponse.getRoles(), actualResponse.getRoles());
+
+    verify(modelMapper).map(user, UserResponseDTO.class);
+
+  }
+
+
+
+  @Test
+
+  void testUserConverter_ConvertToEntityFromUserRequest() {
+
+    // Given
+
+    UserRequestDTO userRequest = new UserRequestDTO("newuser", "new@example.com", "password", "New Address", user.getRoles());
+
+    when(modelMapper.map(userRequest, User.class)).thenReturn(user);
+
+
+
+    // When
+
+    User actualUser = userConverter.convertToEntity(userRequest);
+
+
+
+    // Then
+
+    assertNotNull(actualUser);
+
+    assertEquals(user.getUserId(), actualUser.getUserId());
+
+    verify(modelMapper).map(userRequest, User.class);
+
+  }
+
+
+
+  @Test
+
+  void testUserConverter_ConvertToRegisterResponseDto() {
+
+    // Given
+
+    RegisterResponseDTO expectedResponse = new RegisterResponseDTO(1L, "testuser", "test@example.com", "Test Address", user.getRoles());
+
+    when(modelMapper.map(user, RegisterResponseDTO.class)).thenReturn(expectedResponse);
+
+
+
+    // When
+
+    RegisterResponseDTO actualResponse = userConverter.convertToRegisterResponseDto(user);
+
+
+
+    // Then
+
+    assertNotNull(actualResponse);
+
+    assertEquals(expectedResponse.getUserId(), actualResponse.getUserId());
+
+    assertEquals(expectedResponse.getUserName(), actualResponse.getUserName());
+
+    assertEquals(expectedResponse.getRoles(), actualResponse.getRoles());
+
+    verify(modelMapper).map(user, RegisterResponseDTO.class);
+
+  }
+
+
+
+  @Test
+
+  void testUserConverter_ConvertToEntityFromRegisterRequest() {
+
+    // Given
+
+    RegisterRequestDTO registerRequest = new RegisterRequestDTO("newuser", "new@example.com", "password", "New Address", user.getRoles());
+
+    when(modelMapper.map(registerRequest, User.class)).thenReturn(user);
+
+
+
+    // When
+
+    User actualUser = userConverter.convertToEntity(registerRequest);
+
+
+
+    // Then
+
+    assertNotNull(actualUser);
+
+    assertEquals(user.getUserId(), actualUser.getUserId());
+
+    verify(modelMapper).map(registerRequest, User.class);
+
+  }
+
+
+
+  // ProductConverter Tests
+
+  @Test
+
+  void testProductConverter_ConvertToResponseDto() {
+
+    // When
+
+    ProductResponseDTO actualResponse = productConverterUnderTest.convertToResponseDto(product);
+
+
+
+    // Then
+
+    assertNotNull(actualResponse);
+
+    assertEquals(product.getId(), actualResponse.getId());
+
+    assertEquals(product.getCategory(), actualResponse.getCategory());
+
+    assertEquals(product.getProductName(), actualResponse.getProductName());
+
+    assertEquals(product.getBrandName(), actualResponse.getBrandName());
+
+    assertEquals(product.getQuantity(), actualResponse.getQuantity());
+
+    assertEquals(product.getPrice(), actualResponse.getProductPrice());
+
+    assertEquals(product.getDiscount(), actualResponse.getDiscount());
+
+    assertEquals(product.getSpecialPrice(), actualResponse.getSpecialPrice());
+
+    assertEquals(product.getImage(), actualResponse.getImage());
+
+  }
+
+
+
+  @Test
+
+  void testProductConverter_ConvertToEntity() {
+
+    // Given
+
+    ProductRequestDTO productRequest = new ProductRequestDTO(
+
+      Category.FRUITS, "New Product", "New Brand", 
+
+      100, 200.0, 15.0, 170.0, "new-image.jpg"
+
+    );
+
+    when(modelMapper.map(productRequest, Product.class)).thenReturn(product);
+
+
+
+    // When
+
+    Product actualProduct = productConverterUnderTest.convertToEntity(productRequest);
+
+
+
+    // Then
+
+    assertNotNull(actualProduct);
+
+    assertEquals(product.getId(), actualProduct.getId());
+
+    verify(modelMapper).map(productRequest, Product.class);
+
+  }
+
+
+
+  // CartConverter Tests
+
+  @Test
+
+  void testCartConverter_ConvertToResponseDto() {
+
+    // Given
+
+    CartResponseDTO expectedResponse = new CartResponseDTO(1L, null, new ArrayList<>(), 180.0);
+
+    when(modelMapper.map(cart, CartResponseDTO.class)).thenReturn(expectedResponse);
+
+
+
+    // When
+
+    CartResponseDTO actualResponse = cartConverter.convertToResponseDto(cart);
+
+
+
+    // Then
+
+    assertNotNull(actualResponse);
+
+    assertEquals(expectedResponse.getId(), actualResponse.getId());
+
+    assertEquals(expectedResponse.getTotalPrice(), actualResponse.getTotalPrice());
+
+    verify(modelMapper).map(cart, CartResponseDTO.class);
+
+  }
+
+
+
+  @Test
+
+  void testCartConverter_ConvertToEntity() {
+
+    // Given
+
+    CartRequestDTO cartRequest = new CartRequestDTO(1L);
+
+    when(modelMapper.map(cartRequest, Cart.class)).thenReturn(cart);
+
+
+
+    // When
+
+    Cart actualCart = cartConverter.convertToEntity(cartRequest);
+
+
+
+    // Then
+
+    assertNotNull(actualCart);
+
+    assertEquals(cart.getId(), actualCart.getId());
+
+    verify(modelMapper).map(cartRequest, Cart.class);
+
+  }
+
+
+
+  // CartItemConverter Tests
+
+  @Test
+
+  void testCartItemConverter_ConvertToResponseDto() {
+
+    // Given
+
+    ProductResponseDTO productResponse = new ProductResponseDTO(
+
+      1L, Category.FRUITS, "Test Product", "Test Brand",
+
+      50, 100.0, 10.0, 90.0, "product.jpg"
+
+    );
+
+    when(productConverter.convertToResponseDto(product)).thenReturn(productResponse);
+
+
+
+    // When
+
+    CartItemResponseDTO actualResponse = cartItemConverter.convertToResponseDto(cartItem);
+
+
+
+    // Then
+
+    assertNotNull(actualResponse);
+
+    assertEquals(cartItem.getCartItemId(), actualResponse.getCartItemId());
+
+    assertEquals(cartItem.getQuantity(), actualResponse.getQuantity());
+
+    assertEquals(cartItem.getDiscount(), actualResponse.getDiscount());
+
+    assertEquals(cartItem.getProductPrice(), actualResponse.getSpecialProductPrice());
+
+    assertNotNull(actualResponse.getProduct());
+
+    verify(productConverter).convertToResponseDto(product);
+
+  }
+
+
+
+  @Test
+
+  void testCartItemConverter_ConvertToEntity() {
+
+    // Given
+
+    CartItemRequestDTO cartItemRequest = new CartItemRequestDTO(1L, 2);
+
+    when(modelMapper.map(cartItemRequest, CartItem.class)).thenReturn(cartItem);
+
+
+
+    // When
+
+    CartItem actualCartItem = cartItemConverter.convertToEntity(cartItemRequest);
+
+
+
+    // Then
+
+    assertNotNull(actualCartItem);
+
+    assertEquals(cartItem.getCartItemId(), actualCartItem.getCartItemId());
+
+    verify(modelMapper).map(cartItemRequest, CartItem.class);
+
+  }
+
+
+
+  // OrderConverter Tests
+
+  @Test
+
+  void testOrderConverter_ConvertToResponseDto() {
+
+    // Given
+
+    OrderResponseDTO expectedResponse = new OrderResponseDTO(
+
+      1L, "test@example.com", new ArrayList<>(), LocalDate.now(),
+
+      null, 180.0, "PENDING", "Test Address"
+
+    );
+
+    when(modelMapper.map(order, OrderResponseDTO.class)).thenReturn(expectedResponse);
+
+
+
+    // When
+
+    OrderResponseDTO actualResponse = orderConverter.convertToResponseDto(order);
+
+
+
+    // Then
+
+    assertNotNull(actualResponse);
+
+    assertEquals(expectedResponse.getOrderId(), actualResponse.getOrderId());
+
+    assertEquals(expectedResponse.getTotalAmount(), actualResponse.getTotalAmount());
+
+    assertEquals(expectedResponse.getEmail(), actualResponse.getEmail());
+
+    verify(modelMapper).map(order, OrderResponseDTO.class);
+
+  }
+
+
+
+  @Test
+
+  void testOrderConverter_ConvertToEntity() {
+
+    // Given
+
+    PaymentDTO paymentDTO = new PaymentDTO();
+
+    OrderRequestDTO orderRequest = new OrderRequestDTO("Test Address", paymentDTO);
+
+    when(modelMapper.map(orderRequest, Order.class)).thenReturn(order);
+
+
+
+    // When
+
+    Order actualOrder = orderConverter.convertToEntity(orderRequest);
+
+
+
+    // Then
+
+    assertNotNull(actualOrder);
+
+    assertEquals(order.getOrderId(), actualOrder.getOrderId());
+
+    verify(modelMapper).map(orderRequest, Order.class);
+
+  }
+
+
+
+  // OrderItemConverter Tests
+
+  @Test
+
+  void testOrderItemConverter_ConvertToResponseDto() {
+
+    // Given
+
+    OrderItemResponseDTO expectedResponse = new OrderItemResponseDTO(
+
+      1L, null, 2, 10.0, 90.0
+
+    );
+
+    when(modelMapper.map(orderItem, OrderItemResponseDTO.class)).thenReturn(expectedResponse);
+
+
+
+    // When
+
+    OrderItemResponseDTO actualResponse = orderItemConverter.convertToResponseDto(orderItem);
+
+
+
+    // Then
+
+    assertNotNull(actualResponse);
+
+    assertEquals(expectedResponse.getOrderItemId(), actualResponse.getOrderItemId());
+
+    assertEquals(expectedResponse.getQuantity(), actualResponse.getQuantity());
+
+    assertEquals(expectedResponse.getDiscount(), actualResponse.getDiscount());
+
+    assertEquals(expectedResponse.getOrderedProductPrice(), actualResponse.getOrderedProductPrice());
+
+    verify(modelMapper).map(orderItem, OrderItemResponseDTO.class);
+
+  }
+
+
+
+  @Test
+
+  void testOrderItemConverter_ConvertToEntity() {
+
+    // Given
+
+    OrderItemRequestDTO orderItemRequest = new OrderItemRequestDTO(1L, 2, 10.0, 90.0);
+
+    when(modelMapper.map(orderItemRequest, OrderItem.class)).thenReturn(orderItem);
+
+
+
+    // When
+
+    OrderItem actualOrderItem = orderItemConverter.convertToEntity(orderItemRequest);
+
+
+
+    // Then
+
+    assertNotNull(actualOrderItem);
+
+    assertEquals(orderItem.getOrderItemId(), actualOrderItem.getOrderItemId());
+
+    verify(modelMapper).map(orderItemRequest, OrderItem.class);
+
+  }
+
+
+
+  // PaymentConverter Tests
+
+  @Test
+
+  void testPaymentConverter_ConvertToResponseDto() {
+
+    // Given
+
+    PaymentDTO expectedResponse = new PaymentDTO();
+
+    expectedResponse.setPaymentId(1L);
+
+    expectedResponse.setAmount(180.0);
+
+    expectedResponse.setStatus("SUCCESS");
+
+    expectedResponse.setCustomerEmail("test@example.com");
+
+    when(modelMapper.map(payment, PaymentDTO.class)).thenReturn(expectedResponse);
+
+
+
+    // When
+
+    PaymentDTO actualResponse = paymentConverter.convertToResponseDto(payment);
+
+
+
+    // Then
+
+    assertNotNull(actualResponse);
+
+    assertEquals(expectedResponse.getPaymentId(), actualResponse.getPaymentId());
+
+    assertEquals(expectedResponse.getAmount(), actualResponse.getAmount());
+
+    assertEquals(expectedResponse.getStatus(), actualResponse.getStatus());
+
+    verify(modelMapper).map(payment, PaymentDTO.class);
+
+  }
+
+
+
+  @Test
+
+  void testPaymentConverter_ConvertToEntity() {
+
+    // Given
+
+    PaymentDTO paymentRequest = new PaymentDTO();
+
+    paymentRequest.setPaymentId(1L);
+
+    paymentRequest.setAmount(180.0);
+
+    paymentRequest.setStatus("PENDING");
+
+    when(modelMapper.map(paymentRequest, Payment.class)).thenReturn(payment);
+
+
+
+    // When
+
+    Payment actualPayment = paymentConverter.convertToEntity(paymentRequest);
+
+
+
+    // Then
+
+    assertNotNull(actualPayment);
+
+    assertEquals(payment.getPaymentId(), actualPayment.getPaymentId());
+
+    verify(modelMapper).map(paymentRequest, Payment.class);
+
+  }
+
+
+
+  // Edge Cases and Null Safety Tests
+
+  @Test
+
+  void testProductConverter_ConvertToResponseDto_WithNullProduct() {
+
+    // When & Then
+
+    assertThrows(NullPointerException.class, () -> {
+
+      productConverterUnderTest.convertToResponseDto(null);
+
+    });
+
+  }
+
+
+
+  @Test
+
+  void testCartItemConverter_ConvertToResponseDto_WithNullCartItem() {
+
+    // When & Then
+
+    assertThrows(NullPointerException.class, () -> {
+
+      cartItemConverter.convertToResponseDto(null);
+
+    });
+
+  }
+
+
+
+  @Test
+
+  void testUserConverter_ConvertToEntity_WithNullRequest() {
+
+    // When & Then
+
+    assertThrows(NullPointerException.class, () -> {
+
+      userConverter.convertToEntity((UserRequestDTO) null);
+
+    });
+
+  }
+
+
+
+  @Test
+
+  void testAllConverters_ReturnNonNullObjects() {
+
+    // Test that all converter methods return non-null objects when given valid input
+
+    assertNotNull(userConverter.convertToResponseDto(user));
+
+    assertNotNull(productConverterUnderTest.convertToResponseDto(product));
+
+    assertNotNull(cartConverter.convertToResponseDto(cart));
+
+    assertNotNull(cartItemConverter.convertToResponseDto(cartItem));
+
+    assertNotNull(orderConverter.convertToResponseDto(order));
+
+    assertNotNull(orderItemConverter.convertToResponseDto(orderItem));
+
+    assertNotNull(paymentConverter.convertToResponseDto(payment));
+
+  }
+
+
+
+  // Test data consistency
+
+  @Test
+
+  void testProductConverter_DataConsistency() {
+
+    // When
+
+    ProductResponseDTO response = productConverterUnderTest.convertToResponseDto(product);
+
+
+
+    // Then
+
+    assertEquals(product.getId(), response.getId());
+
+    assertEquals(product.getProductName(), response.getProductName());
+
+    assertEquals(product.getBrandName(), response.getBrandName());
+
+    assertEquals(product.getCategory(), response.getCategory());
+
+    assertEquals(product.getPrice(), response.getProductPrice());
+
+    assertEquals(product.getDiscount(), response.getDiscount());
+
+    assertEquals(product.getSpecialPrice(), response.getSpecialPrice());
+
+    assertEquals(product.getQuantity(), response.getQuantity());
+
+    assertEquals(product.getImage(), response.getImage());
+
+  }
+
+
+
+  @Test
+
+  void testCartItemConverter_DataConsistency() {
+
+    // Given
+
+    ProductResponseDTO productResponse = new ProductResponseDTO(
+
+      1L, Category.FRUITS, "Test Product", "Test Brand",
+
+      50, 100.0, 10.0, 90.0, "product.jpg"
+
+    );
+
+    when(productConverter.convertToResponseDto(product)).thenReturn(productResponse);
+
+
+
+    // When
+
+    CartItemResponseDTO response = cartItemConverter.convertToResponseDto(cartItem);
+
+
+
+    // Then
+
+    assertEquals(cartItem.getCartItemId(), response.getCartItemId());
+
+    assertEquals(cartItem.getQuantity(), response.getQuantity());
+
+    assertEquals(cartItem.getDiscount(), response.getDiscount());
+
+    assertEquals(cartItem.getProductPrice(), response.getSpecialProductPrice());
+
+    assertNotNull(response.getProduct());
+
+  }
+
+
+
+  // Additional tests for specific scenarios
+
+  @Test
+
+  void testUserConverter_WithEmptyRoles() {
+
+    // Given
+
+    User userWithoutRoles = new User();
+
+    userWithoutRoles.setUserId(2L);
+
+    userWithoutRoles.setUserName("user2");
+
+    userWithoutRoles.setEmail("user2@example.com");
+
+    userWithoutRoles.setRoles(new HashSet<>()); // Empty roles
+
+
+
+    UserResponseDTO expectedResponse = new UserResponseDTO(2L, "user2", "user2@example.com", null, new HashSet<>());
+
+    when(modelMapper.map(userWithoutRoles, UserResponseDTO.class)).thenReturn(expectedResponse);
+
+
+
+    // When
+
+    UserResponseDTO actualResponse = userConverter.convertToResponseDto(userWithoutRoles);
+
+
+
+    // Then
+
+    assertNotNull(actualResponse);
+
+    assertTrue(actualResponse.getRoles().isEmpty());
+
+  }
+
+
+
+  @Test
+
+  void testUserConverter_WithAdminRole() {
+
+    // Given
+
+    User adminUser = new User();
+
+    adminUser.setUserId(3L);
+
+    adminUser.setUserName("admin");
+
+    adminUser.setEmail("admin@example.com");
+
+     
+
+    Set<AppRole> adminRoles = new HashSet<>();
+
+    adminRoles.add(AppRole.ROLE_ADMIN);
+
+    adminUser.setRoles(adminRoles);
+
+
+
+    UserResponseDTO expectedResponse = new UserResponseDTO(3L, "admin", "admin@example.com", null, adminRoles);
+
+    when(modelMapper.map(adminUser, UserResponseDTO.class)).thenReturn(expectedResponse);
+
+
+
+    // When
+
+    UserResponseDTO actualResponse = userConverter.convertToResponseDto(adminUser);
+
+
+
+    // Then
+
+    assertNotNull(actualResponse);
+
+    assertTrue(actualResponse.getRoles().contains(AppRole.ROLE_ADMIN));
+
+    assertFalse(actualResponse.getRoles().contains(AppRole.ROLE_USER));
+
+  }
+
+
+
+  @Test
+
+  void testProductConverter_WithZeroValues() {
+
+    // Given
+
+    Product zeroProduct = new Product();
+
+    zeroProduct.setId(2L);
+
+    zeroProduct.setProductName("Zero Product");
+
+    zeroProduct.setBrandName("Zero Brand");
+
+    zeroProduct.setCategory(Category.VEGETABLES);
+
+    zeroProduct.setPrice(0.0);
+
+    zeroProduct.setDiscount(0.0);
+
+    zeroProduct.setSpecialPrice(0.0);
+
+    zeroProduct.setQuantity(0);
+
+    zeroProduct.setImage("zero.jpg");
+
+
+
+    // When
+
+    ProductResponseDTO response = productConverterUnderTest.convertToResponseDto(zeroProduct);
+
+
+
+    // Then
+
+    assertNotNull(response);
+
+    assertEquals(0.0, response.getProductPrice());
+
+    assertEquals(0.0, response.getDiscount());
+
+    assertEquals(0.0, response.getSpecialPrice());
+
+    assertEquals(0, response.getQuantity());
+
+    assertEquals(Category.VEGETABLES, response.getCategory());
+
+  }
+
+
+
+  @Test
+
+  void testProductConverter_WithDifferentCategories() {
+
+    // Test all category enums
+
+    for (Category category : Category.values()) {
+
+      Product categoryProduct = new Product();
+
+      categoryProduct.setId(10L);
+
+      categoryProduct.setCategory(category);
+
+      categoryProduct.setProductName(category.name() + " Product");
+
+      categoryProduct.setBrandName("Test Brand");
+
+      categoryProduct.setPrice(50.0);
+
+      categoryProduct.setQuantity(10);
+
+
+
+      // When
+
+      ProductResponseDTO response = productConverterUnderTest.convertToResponseDto(categoryProduct);
+
+
+
+      // Then
+
+      assertNotNull(response);
+
+      assertEquals(category, response.getCategory());
+
+    }
+
+  }
+
+
+
+  // Test for CartItem with null product
+
+  @Test
+
+  void testCartItemConverter_WithNullProduct() {
+
+    // Given
+
+    CartItem cartItemWithoutProduct = new CartItem();
+
+    cartItemWithoutProduct.setCartItemId(5L);
+
+    cartItemWithoutProduct.setQuantity(1);
+
+    cartItemWithoutProduct.setDiscount(0.0);
+
+    cartItemWithoutProduct.setProductPrice(100.0);
+
+    // product is null
+
+
+
+    // When & Then - Should handle null product gracefully
+
+    assertThrows(NullPointerException.class, () -> {
+
+      cartItemConverter.convertToResponseDto(cartItemWithoutProduct);
+
+    });
+
+  }
+
+}

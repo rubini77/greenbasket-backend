@@ -1,0 +1,67 @@
+package com.hcl.ecommerce.repository;
+
+import com.hcl.ecommerce.entity.User;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
+
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+@DataJpaTest
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+class UserRepositoryTest {
+
+    @Autowired
+    private TestEntityManager entityManager;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Test
+    void testFindByEmail() {
+        User user = new User();
+        user.setUserName("testuser");
+        user.setEmail("test@example.com");
+        user.setPassword("password");
+        entityManager.persist(user);
+        entityManager.flush();
+
+        Optional<User> found = userRepository.findByEmail("test@example.com");
+
+        assertTrue(found.isPresent());
+        assertEquals("testuser", found.get().getUserName());
+    }
+
+    @Test
+    void testExistsByUserName() {
+        User user = new User();
+        user.setUserName("testuser");
+        user.setEmail("test@example.com");
+        user.setPassword("password");
+        entityManager.persist(user);
+        entityManager.flush();
+
+        boolean exists = userRepository.existsByUserName("testuser");
+
+        assertTrue(exists);
+    }
+
+    @Test
+    void testFindByUserName() {
+        User user = new User();
+        user.setUserName("testuser");
+        user.setEmail("test@example.com");
+        user.setPassword("password");
+        entityManager.persist(user);
+        entityManager.flush();
+
+        Optional<User> found = userRepository.findByUserName("testuser");
+
+        assertTrue(found.isPresent());
+        assertEquals("test@example.com", found.get().getEmail());
+    }
+}

@@ -1,0 +1,16 @@
+package com.hcl.ecommerce.service;
+
+import java.util.List;
+
+import com.hcl.ecommerce.payload.CartRequestDTO;
+import com.hcl.ecommerce.payload.CartResponseDTO;
+
+public interface CartService {
+//	CartResponseDTO createCart(CartRequestDTO cartRequest);
+	
+	List<CartResponseDTO> getAllCarts();
+
+	void deleteCart(Long CartId);
+	
+	CartResponseDTO getCartById(Long cartId);
+}

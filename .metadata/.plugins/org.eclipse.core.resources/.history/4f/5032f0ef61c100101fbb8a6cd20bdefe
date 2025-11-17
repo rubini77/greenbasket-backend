@@ -1,0 +1,57 @@
+package com.hcltech.apigatewayservice.config;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.ReactiveAuthenticationManager;
+import org.springframework.security.oauth2.server.resource.authentication.BearerTokenAuthenticationToken;
+import org.springframework.security.web.server.authentication.AuthenticationWebFilter;
+import org.springframework.security.web.server.context.NoOpServerSecurityContextRepository;
+import org.springframework.security.web.server.util.matcher.ServerWebExchangeMatcher;
+import org.springframework.web.server.ServerWebExchange;
+import reactor.core.publisher.Mono;
+
+@Configuration
+public class JwtWebFiltersConfig {
+
+    @Bean
+    public AuthenticationWebFilter authenticationWebFilter(ReactiveAuthenticationManager authManager) {
+        AuthenticationWebFilter authWebFilter = new AuthenticationWebFilter(authManager);
+
+        // Stateless (no sessions)
+        authWebFilter.setSecurityContextRepository(NoOpServerSecurityContextRepository.getInstance());
+
+        // Convert Authorization: Bearer <token> to Authentication
+        authWebFilter.setServerAuthenticationConverter(this::convertFromBearer);
+
+        // Authenticate only when there's a Bearer token and not on OPTIONS
+        authWebFilter.setRequiresAuthenticationMatcher(bearerMatcher());
+
+        return authWebFilter;
+    }
+
+    private ServerWebExchangeMatcher bearerMatcher() {
+        return exchange -> {
+            // Skip preflight
+            if (HttpMethod.OPTIONS.equals(exchange.getRequest().getMethod())) {
+                return ServerWebExchangeMatcher.MatchResult.notMatch();
+            }
+            String header = exchange.getRequest().getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
+            boolean hasBearer = header != null && header.startsWith("Bearer ");
+            return hasBearer
+                ? ServerWebExchangeMatcher.MatchResult.match()
+                : ServerWebExchangeMatcher.MatchResult.notMatch();
+        };
+    }
+
+    private Mono<org.springframework.security.core.Authentication> convertFromBearer(ServerWebExchange exchange) {
+        String authHeader = exchange.getRequest().getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            return Mono.empty();
+        }
+        String token = authHeader.substring(7);
+        // Use the dedicated Bearer token type (plays well with ReactiveAuthenticationManager)
+        return Mono.just(new BearerTokenAuthenticationToken(token));
+    }
+}

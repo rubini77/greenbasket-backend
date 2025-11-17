@@ -1,0 +1,110 @@
+package com.hcltech.apigatewayservice.config;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
+import org.springframework.security.config.web.server.SecurityWebFiltersOrder;
+import org.springframework.security.config.web.server.ServerHttpSecurity;
+import org.springframework.security.web.server.SecurityWebFilterChain;
+import org.springframework.security.web.server.authentication.AuthenticationWebFilter;
+import org.springframework.security.web.server.context.NoOpServerSecurityContextRepository;
+import reactor.core.publisher.Mono;
+
+import java.nio.charset.StandardCharsets;
+
+@Configuration
+@EnableWebFluxSecurity
+public class SecurityConfig {
+
+    @Bean
+    public SecurityWebFilterChain springSecurityFilterChain(
+            ServerHttpSecurity http,
+            AuthenticationWebFilter authenticationWebFilter
+    ) {
+        return http
+            // Stateless security
+            .securityContextRepository(NoOpServerSecurityContextRepository.getInstance())
+            .csrf(ServerHttpSecurity.CsrfSpec::disable)
+            .httpBasic(ServerHttpSecurity.HttpBasicSpec::disable)
+            .formLogin(ServerHttpSecurity.FormLoginSpec::disable)
+
+            // Clean JSON 401/403 (no basic auth popups)
+            .exceptionHandling(ex -> ex
+                .authenticationEntryPoint((exchange, e) -> {
+                    var response = exchange.getResponse();
+                    response.setStatusCode(HttpStatus.UNAUTHORIZED);
+                    response.getHeaders().remove(HttpHeaders.WWW_AUTHENTICATE);
+                    response.getHeaders().setContentType(MediaType.APPLICATION_JSON);
+                    var body = """
+                        {"error":"unauthorized","message":"Authentication required"}
+                        """.getBytes(StandardCharsets.UTF_8);
+                    return response.writeWith(Mono.just(response.bufferFactory().wrap(body)));
+                })
+                .accessDeniedHandler((exchange, e) -> {
+                    var response = exchange.getResponse();
+                    response.setStatusCode(HttpStatus.FORBIDDEN);
+                    response.getHeaders().remove(HttpHeaders.WWW_AUTHENTICATE);
+                    response.getHeaders().setContentType(MediaType.APPLICATION_JSON);
+                    var body = """
+                        {"error":"forbidden","message":"Insufficient permissions"}
+                        """.getBytes(StandardCharsets.UTF_8);
+                    return response.writeWith(Mono.just(response.bufferFactory().wrap(body)));
+                })
+            )
+
+            .authorizeExchange(exchange -> exchange
+                // Always permit preflight
+                .pathMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+
+                // Swagger & Actuator
+                .pathMatchers(
+                    "/swagger-ui.html",
+                    "/swagger-ui/**",
+                    "/v3/api-docs/**",
+                    "/webjars/**",
+                    "/swagger-resources/**",
+                    "/actuator/**",
+
+                    // Routed service OpenAPI if exposed via Gateway
+                    "/product-service/v3/api-docs/**",
+                    "/stock-service/v3/api-docs/**",
+                    "/ecommerce/v3/api-docs/**"
+                ).permitAll()
+
+                // Public endpoints
+                .pathMatchers(
+                    "/public/**",         // if you expose directly at gateway
+                    "/api/public/**",     // routed to ecomservice
+                    "/api/auth/signup",
+                    "/api/auth/signin"
+                ).permitAll()
+
+                // Example public read endpoints (adjust as needed)
+                .pathMatchers(HttpMethod.GET,
+                    "/public/get-product/**",
+                    "/public/get-all-products"
+                ).permitAll()
+
+                // Role-protected (adjust these to your needs)
+                .pathMatchers("/api/students/**").hasAnyRole("USER", "ADMIN")
+                .pathMatchers(
+                    "/api/stock/**",
+                    "/api/products/**",
+                    "/api/auth/**",
+                    "/api/users/**"
+                ).hasRole("ADMIN")
+
+                // Everything else requires authentication
+                .anyExchange().authenticated()
+            )
+
+            // Register the JWT auth filter at the right order
+            .addFilterAt(authenticationWebFilter, SecurityWebFiltersOrder.AUTHENTICATION)
+
+            .build();
+    }
+}

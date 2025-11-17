@@ -1,0 +1,17 @@
+package com.hcl.ecommerce.service;
+
+import java.util.List;
+import com.hcl.ecommerce.exception.StripeException;
+import com.hcl.ecommerce.payload.PaymentDTO;
+import com.hcl.ecommerce.payload.StripePaymentDTO;
+
+public interface StripePaymentService {
+    List<PaymentDTO> getAllPayments();
+
+    public PaymentDTO createStripePayment(StripePaymentDTO stripePaymentDto, Long orderId) throws StripeException;
+    public  com.stripe.model.PaymentIntent createPaymentIntent(StripePaymentDTO stripePaymentDto) throws StripeException;
+
+	String createCheckoutSession(StripePaymentDTO dto, Long orderId) throws StripeException;
+
+	//String createCheckoutSession(StripePaymentDto dto, Long orderId) throws StripeException;
+}

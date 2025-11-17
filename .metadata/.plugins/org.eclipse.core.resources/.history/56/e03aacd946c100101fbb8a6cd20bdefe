@@ -1,0 +1,181 @@
+package com.hcl.ecommerce.service.impl;
+
+import java.time.Duration;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import com.hcl.ecommerce.entity.AppRole;
+import com.hcl.ecommerce.entity.User;
+import com.hcl.ecommerce.exception.ResourceAlreadyExistsException;
+import com.hcl.ecommerce.payload.CartRequestDTO;
+import com.hcl.ecommerce.payload.LoginRequestDTO;
+import com.hcl.ecommerce.payload.LoginResponseDTO;
+import com.hcl.ecommerce.payload.RegisterRequestDTO;
+import com.hcl.ecommerce.payload.RegisterResponseDTO;
+import com.hcl.ecommerce.repository.UserRepository;
+import com.hcl.ecommerce.security.JwtUtils;
+import com.hcl.ecommerce.security.service.UserDetailsImpl;
+import com.hcl.ecommerce.service.AuthService;
+import com.hcl.ecommerce.service.CartService;
+import com.hcl.ecommerce.util.UserConverter;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
+
+@Service
+public class AuthServiceImpl implements AuthService {
+
+	@Autowired
+	private UserRepository usersRepository;
+
+	@Autowired
+	private UserConverter userConverter;
+	
+	@Autowired
+	private CartService cartService;
+	
+	@Autowired
+	private PasswordEncoder encoder;
+
+	@Autowired
+	private JwtUtils jwtUtils;
+
+	@Autowired
+	private AuthenticationManager authenticationManager;
+
+	@Override
+	public LoginResponseDTO login(LoginRequestDTO loginRequest, HttpServletResponse servletResponse) {
+		Authentication authentication = null;
+		try {
+			authentication = authenticationManager.authenticate(
+					new UsernamePasswordAuthenticationToken(loginRequest.getUsername(), loginRequest.getPassword()));
+		} catch (AuthenticationException exception) {
+			Map<String, Object> map = new HashMap<>();
+			map.put("message", "Bad credentials");
+			map.put("status", false);
+//			return new ResponseEntity<Object>(map, HttpStatus.NOT_FOUND);
+		}
+
+		SecurityContextHolder.getContext().setAuthentication(authentication);
+		UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+
+//		String jwtToken = jwtUtils.generateTokenFromUsername(userDetails);
+		String jwtToken = jwtUtils.generateTokenFromUsername(loginRequest.getUsername());
+
+		ResponseCookie jwtCookie = ResponseCookie.from("jwt", jwtToken).httpOnly(true).secure(true).path("/")
+				.maxAge(Duration.ofDays(1)).sameSite("Strict").build();
+
+		servletResponse.addHeader(HttpHeaders.SET_COOKIE, jwtCookie.toString());
+
+		List<String> roles = userDetails.getAuthorities().stream().map(item -> item.getAuthority())
+				.collect(Collectors.toList());
+
+		LoginResponseDTO response = new LoginResponseDTO();
+		response.setId(userDetails.getId());
+		response.setUsername(userDetails.getUsername());
+		response.setJwtToken(jwtToken);
+		response.setCookie(jwtCookie.toString());
+		response.setRoles(roles);
+
+		return response;
+	}
+
+	@Override
+	public RegisterResponseDTO register(@Valid RegisterRequestDTO registerRequest) {
+		if (usersRepository.existsByUserName(registerRequest.getUserName())) {
+			throw new ResourceAlreadyExistsException("User", "name", registerRequest.getUserName());
+		}
+		if (usersRepository.existsByEmail(registerRequest.getEmail())) {
+			throw new ResourceAlreadyExistsException("User", "name", registerRequest.getUserName());
+		}
+		
+		User user = userConverter.convertToEntity(registerRequest);
+		user.setPassword(encoder.encode(registerRequest.getPassword()));
+
+
+		Set<AppRole> roles = new HashSet<>();
+		if (registerRequest.getRoles() == null || registerRequest.getRoles().isEmpty()) {
+			roles.add(AppRole.ROLE_USER);
+			user.setRoles(roles);
+		} else {
+			if (registerRequest.getRoles().contains(AppRole.ROLE_USER)) {
+				roles.add(AppRole.ROLE_USER);
+			} else if (registerRequest.getRoles().contains(AppRole.ROLE_ADMIN)) {
+				roles.add(AppRole.ROLE_ADMIN);
+			}
+			user.setRoles(roles);
+		}
+		usersRepository.save(user); 
+//		CartRequestDTO cartRequest = new CartRequestDTO();
+//		cartRequest.setUserId(user.getUserId());
+//		cartService.createCart(cartRequest);
+		//
+
+		return userConverter.convertToRegisterResponseDto(user);
+	}
+
+	@Override
+	public LoginResponseDTO getCurrentUserDetails(HttpServletRequest request) {
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+		if (authentication == null || !authentication.isAuthenticated()
+				|| authentication.getPrincipal().equals("anonymousUser")) {
+			Map<String, Object> map = new HashMap<>();
+			map.put("message", "No user is currently logged in");
+			map.put("status", false);
+//			return new ResponseEntity<>(map, HttpStatus.UNAUTHORIZED);
+		}
+
+		UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+		List<String> roles = userDetails.getAuthorities().stream().map(item -> item.getAuthority())
+				.collect(Collectors.toList());
+
+		// 🔑 Extract JWT from Authorization header
+		String jwtToken = null;
+		String authHeader = request.getHeader("Authorization");
+		if (authHeader != null && authHeader.startsWith("Bearer ")) {
+			jwtToken = authHeader.substring(7); // remove "Bearer " prefix
+		}
+
+		ResponseCookie jwtCookie = ResponseCookie.from("jwt", jwtToken).httpOnly(true).secure(true).path("/")
+				.maxAge(Duration.ofDays(1)).sameSite("Strict").build();
+
+		LoginResponseDTO response = new LoginResponseDTO();
+		response.setId(userDetails.getId());
+		response.setUsername(userDetails.getUsername());
+		response.setJwtToken(jwtToken);
+		response.setCookie(jwtCookie.toString());
+		response.setRoles(roles);
+
+		return response;
+	}
+
+	@Override
+	public String logoutUser(HttpServletResponse response) {
+		ResponseCookie cookie = ResponseCookie.from("jwt", "")
+				.httpOnly(true)
+				.secure(true)
+				.path("/")
+				.maxAge(0)
+				.sameSite("Strict").build();
+
+		response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+		return "Logout successful";
+	}
+}

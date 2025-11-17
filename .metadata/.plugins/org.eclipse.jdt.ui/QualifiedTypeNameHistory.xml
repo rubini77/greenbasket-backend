@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<qualifiedTypeNameHistroy>
+    <fullyQualifiedTypeName name="org.springframework.web.cors.CorsConfiguration"/>
+    <fullyQualifiedTypeName name="org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource"/>
+    <fullyQualifiedTypeName name="org.springframework.web.cors.UrlBasedCorsConfigurationSource"/>
+    <fullyQualifiedTypeName name="java.util.Arrays"/>
+    <fullyQualifiedTypeName name="org.springframework.web.cors.CorsConfigurationSource"/>
+    <fullyQualifiedTypeName name="org.springframework.http.HttpMethod"/>
+    <fullyQualifiedTypeName name="jakarta.validation.constraints.NotBlank"/>
+    <fullyQualifiedTypeName name="jakarta.validation.constraints.Size"/>
+    <fullyQualifiedTypeName name="java.util.Date"/>
+    <fullyQualifiedTypeName name="java.lang.Math"/>
+    <fullyQualifiedTypeName name="java.util.Optional"/>
+    <fullyQualifiedTypeName name="com.hcl.ecommerce.payload.PaymentDTO"/>
+    <fullyQualifiedTypeName name="com.stripe.exception.StripeException"/>
+    <fullyQualifiedTypeName name="java.util.Map"/>
+    <fullyQualifiedTypeName name="com.hcl.ecommerce.payload.CartRequestDTO"/>
+    <fullyQualifiedTypeName name="com.hcl.ecommerce.service.CartService"/>
+    <fullyQualifiedTypeName name="org.springframework.beans.factory.annotation.Autowired"/>
+    <fullyQualifiedTypeName name="java.lang.Override"/>
+    <fullyQualifiedTypeName name="com.hcl.ecommerce.service.FileService"/>
+    <fullyQualifiedTypeName name="org.mockito.junit.jupiter.MockitoSettings"/>
+    <fullyQualifiedTypeName name="org.mockito.quality.Strictness"/>
+    <fullyQualifiedTypeName name="com.hcl.ecommerce.entity.AppRole"/>
+    <fullyQualifiedTypeName name="org.springframework.data.jpa.repository.Query"/>
+    <fullyQualifiedTypeName name="org.springframework.data.repository.query.Param"/>
+    <fullyQualifiedTypeName name="org.springframework.stereotype.Component"/>
+    <fullyQualifiedTypeName name="org.slf4j.Logger"/>
+    <fullyQualifiedTypeName name="org.slf4j.LoggerFactory"/>
+    <fullyQualifiedTypeName name="com.hcl.ecommerce.exception.OutOfStockException"/>
+    <fullyQualifiedTypeName name="com.hcl.ecommerce.payload.CartResponseDTO"/>
+    <fullyQualifiedTypeName name="com.hcl.ecommerce.util.UserConverter"/>
+    <fullyQualifiedTypeName name="org.hibernate.validator.internal.util.stereotypes.Lazy"/>
+    <fullyQualifiedTypeName name="com.hcl.ecommerce.util.CartItemConverter"/>
+</qualifiedTypeNameHistroy>

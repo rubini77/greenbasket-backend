@@ -1,0 +1,29 @@
+package com.hcl.ecommerce.util;
+
+import org.modelmapper.ModelMapper;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+import com.hcl.ecommerce.entity.Cart;
+import com.hcl.ecommerce.payload.CartRequestDTO;
+import com.hcl.ecommerce.payload.CartResponseDTO;
+
+@Component
+public class CartConverter {
+	@Autowired
+	private ModelMapper modelMapper;
+
+	public CartResponseDTO convertToResponseDto(Cart Cart) {
+		CartResponseDTO cartResponse = new CartResponseDTO();
+		cartResponse.setId(Cart.getId());
+		cartResponse.setUser(Cart.getUser());
+		cartResponse.setCartItems(Cart.getCartItems());
+		cartResponse.setTotalPrice(Cart.getTotalPrice());
+		
+	    return modelMapper.map(Cart, CartResponseDTO.class);
+	}
+
+	public Cart convertToEntity(CartRequestDTO CartRequest) {
+	    return modelMapper.map(CartRequest, Cart.class);
+	}
+}

@@ -1,0 +1,45 @@
+spring.application.name=ecommerce
+server.port = 8080
+
+spring.datasource.url = jdbc:postgresql://localhost:5432/ecom
+spring.datasource.username = postgres
+spring.datasource.password = 12345
+
+spring.jpa.hibernate.ddl-auto = create-drop
+spring.jpa.show-sql =true
+
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect
+
+spring.app.jwtExpirationMs = 3000000
+spring.app.jwtSecret = mySecret123456iuysxsdfghjklpoye276jdertyuisfjvbndkirh
+
+project.image=images/
+#spring.servlet.multipart.enabled=true
+spring.servlet.multipart.max-file-size=10MB
+spring.servlet.multipart.max-request-size=10MB
+
+
+eureka.client.service-url.defaultZone = http://localhost:8761/eureka/
+eureka.client.register-with-eureka= true
+eureka.client.fetch-registry=true
+eureka.instance.prefer-ip-address= true
+
+springdoc.api-docs.path=/ecommerce/v3/api-docs
+springdoc.api-docs.enabled=true
+springdoc.swagger-ui.path=/ecommerce/swagger-ui.html
+
+#Swagger OpenAPI
+#For sorting endpoints alphabetically
+springdoc.swagger-ui.operationsSorter=alpha
+
+#For sorting tags alphabetically
+springdoc.swagger-ui.tagsSorter=alpha
+
+#to remove doc expansion
+springdoc.swagger-ui.doc-expansion=false
+
+
+#STRIPE KEY
+stripe.api.key=sk_test_51SPFt60lfGLpvFCoTIfpkSu2R3Qe6WiIhpvJJTTPB2BwdIyjhOL5wr6hzgbMCmqv2c8JpUQNIsXA4d6g9cUAGY5y00nzjeX9vw
+               
+stripe.public.key=pk_test_51SPFt60lfGLpvFCoGjlX9criyVXlEqIw7neG3kJs3qRbIItjAygWrRrIBnLUVQti2Gd22ZQyUyHro7Jtirw7eZc500D65VgWa8

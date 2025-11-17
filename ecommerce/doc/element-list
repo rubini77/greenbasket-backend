@@ -1,0 +1,13 @@
+com.hcl.ecommerce
+com.hcl.ecommerce.client
+com.hcl.ecommerce.config
+com.hcl.ecommerce.controller
+com.hcl.ecommerce.entity
+com.hcl.ecommerce.exception
+com.hcl.ecommerce.payload
+com.hcl.ecommerce.repository
+com.hcl.ecommerce.security
+com.hcl.ecommerce.security.service
+com.hcl.ecommerce.service
+com.hcl.ecommerce.service.impl
+com.hcl.ecommerce.util

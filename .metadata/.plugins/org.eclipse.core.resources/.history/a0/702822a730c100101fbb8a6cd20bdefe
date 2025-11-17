@@ -1,0 +1,50 @@
+package com.hcl.ecommerce.entity;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import java.util.Date;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+@Entity
+@Table(name = "payments")
+public class Payment {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long paymentId;
+
+    // Payment is inverse side of OneToOne -> mappedBy "payment" in Order
+    @OneToOne(mappedBy = "payment")
+    private Order order;
+
+    @NotBlank
+    @Size(min = 1)
+    private String paymentMethod; // card, upi, cod, etc.
+
+    private String paymentIntentId; // Stripe PaymentIntent id
+    private Double amount;          // in major currency units (e.g., 100.50)
+    private String status;          // SUCCESS / PENDING / FAILED
+    private String description;
+    private String customerEmail;
+    private String customerName;
+    private String paymentGateway;
+
+    @Temporal(TemporalType.TIMESTAMP)
+    @Column(name = "created_at", updatable = false)
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
+    private Date createdAt;
+    
+    @PrePersist
+    protected void onCreate() {
+        this.createdAt = new Date();
+    }
+}

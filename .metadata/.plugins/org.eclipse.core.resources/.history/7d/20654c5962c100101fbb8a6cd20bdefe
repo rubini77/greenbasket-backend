@@ -1,0 +1,63 @@
+# ===== Server =====
+server.port=8080
+
+# ===== App name =====
+spring.application.name=apigatewayserviceone
+
+# ===== Spring Cloud Gateway - Global CORS =====
+spring.cloud.gateway.server.webflux.globalcors.cors-configurations.[/**].allowedOrigins[0]=http://localhost:8080
+#spring.cloud.gateway.server.webflux.globalcors.cors-configurations.[/**].allowedOrigins[0]=http://localhost:3000
+spring.cloud.gateway.server.webflux.globalcors.cors-configurations.[/**].allowedMethods[0]=GET
+spring.cloud.gateway.server.webflux.globalcors.cors-configurations.[/**].allowedMethods[1]=POST
+spring.cloud.gateway.server.webflux.globalcors.cors-configurations.[/**].allowedMethods[2]=PUT
+spring.cloud.gateway.server.webflux.globalcors.cors-configurations.[/**].allowedMethods[3]=DELETE
+spring.cloud.gateway.server.webflux.globalcors.cors-configurations.[/**].allowedMethods[4]=OPTIONS
+spring.cloud.gateway.server.webflux.globalcors.cors-configurations.[/**].allowedHeaders[0]=*
+spring.cloud.gateway.server.webflux.globalcors.cors-configurations.[/**].allow-credentials=true
+spring.cloud.gateway.server.webflux.globalcors.cors-configurations.[/**].max-age=3600
+
+# Deduplicate CORS header if multiple filters add it
+spring.cloud.gateway.server.webflux=DedupeResponseHeader=Access-Control-Allow-Origin
+
+# ===== Eureka =====
+eureka.client.service-url.defaultZone=http://localhost:8761/eureka
+eureka.instance.hostname=localhost
+eureka.instance.prefer-ip-address=true
+
+# ===== Spring Cloud Gateway - Routes (your services) =====
+
+# --- Product Service
+spring.cloud.gateway.server.webflux.routes[0].id=product-service
+spring.cloud.gateway.server.webflux.routes[0].uri=lb://PRODUCT-SERVICE
+# Multiple patterns in a single Path predicate are comma-separated
+spring.cloud.gateway.server.webflux.routes[0].predicates[0]=Path=/product-service/v3/api-docs/**,/api/products/**
+
+# --- Stock Service
+spring.cloud.gateway.server.webflux.routes[1].id=stock-service
+spring.cloud.gateway.server.webflux.routes[1].uri=lb://STOCK-SERVICE
+spring.cloud.gateway.server.webflux.routes[1].predicates[0]=Path=/stock-service/v3/api-docs/**,/api/stock/**
+
+# --- Ecommerce Gateway (users/public/admin/auth)
+spring.cloud.gateway.server.webflux.routes[2].id=ecommerce
+spring.cloud.gateway.server.webflux.routes[2].uri=lb://ECOMMERCE
+spring.cloud.gateway.server.webflux.routes[2].predicates[0]=Path=/ecommerce/v3/api-docs/**,/api/users/**,/api/public/**,/api/admin/**,/api/auth/**
+
+# ===== Springdoc (OpenAPI / Swagger UI Aggregation) =====
+springdoc.api-docs.enabled=true
+springdoc.swagger-ui.enabled=true
+springdoc.swagger-ui.path=/swagger-ui.html
+springdoc.swagger-ui.config-url=/v3/api-docs/swagger-config
+
+springdoc.swagger-ui.urls[0].name=product-service
+springdoc.swagger-ui.urls[0].url=/product-service/v3/api-docs
+springdoc.swagger-ui.urls[1].name=stock-service
+springdoc.swagger-ui.urls[1].url=/stock-service/v3/api-docs
+springdoc.swagger-ui.urls[2].name=ecommerce
+springdoc.swagger-ui.urls[2].url=/ecommerce/v3/api-docs
+
+# ===== Actuator / Management =====
+management.endpoints.web.exposure.include=health,info
+
+# ===== (Optional) JWT Secret =====
+# If your gateway checks/creates JWTs, keep it; otherwise you can remove.
+jwt.secret=jMArLpHsJw0NlMuvz7esYfcgeNEmbijL0+TH/MRl86ozbrkMTWJPztO7qRQkop8bKe4lCvh8GW2FnJCj2Oy/ig==

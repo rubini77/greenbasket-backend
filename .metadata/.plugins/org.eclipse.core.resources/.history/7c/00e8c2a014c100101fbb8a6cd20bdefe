@@ -1,0 +1,25 @@
+package com.hcltech.apigatewayservice.config;
+
+import java.util.Arrays;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+@Bean
+	public CorsConfigurationSource corsConfigurationSource() {
+		CorsConfiguration config = new CorsConfiguration();
+		config.setAllowedOrigins(Arrays.asList("http://localhost:3000","http://localhost:8080")); // ✅ React app only
+
+		config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
+   config.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "X-Requested-With"));
+   config.setExposedHeaders(Arrays.asList("Authorization", "Content-Type"));
+   config.setAllowCredentials(true);
+
+		
+		UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+		source.registerCorsConfiguration("/**", config);
+	
+		return source;
+	}

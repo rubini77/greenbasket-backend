@@ -1,0 +1,49 @@
+package com.hcl.ecommerce.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+ 
+import com.hcl.ecommerce.payload.PaymentDTO;
+import com.hcl.ecommerce.payload.StripePaymentDTO;
+import com.hcl.ecommerce.service.StripePaymentService;
+import com.stripe.exception.StripeException;
+
+@RestController
+@RequestMapping("/api/payments")
+public class PaymentController {
+ 
+    @Autowired
+    private StripePaymentService stripePaymentService;
+ 
+    @GetMapping("/admin/all")
+    public ResponseEntity<?> getAllPayments() {
+        return ResponseEntity.ok(stripePaymentService.getAllPayments());
+    }
+ 
+    // Create PaymentIntent and return client_secret to frontend
+    @PostMapping("/stripe/create/{orderId}")
+    public ResponseEntity<?> createStripePayment(@PathVariable Long orderId,
+                                                @RequestBody StripePaymentDTO stripePaymentDto) {
+        try {
+            PaymentDTO paymentDTO = stripePaymentService.createStripePayment(stripePaymentDto, orderId);
+            return ResponseEntity.ok(paymentDTO);
+        } catch (StripeException e) {
+            return ResponseEntity.status(500).body("Stripe error: " + e.getMessage());
+        } catch (Exception ex) {
+            return ResponseEntity.status(500).body("Error: " + ex.getMessage());
+        }
+    }
+    
+    @PostMapping("/stripe/create-checkout-session/{orderId}")
+    public ResponseEntity<?> createCheckoutSession(@PathVariable Long orderId,
+                                                   @RequestBody StripePaymentDto stripePaymentDto) {
+        try {
+            String checkoutUrl = stripePaymentService.createCheckoutSession(stripePaymentDto, orderId);
+            return ResponseEntity.ok(Map.of("url", checkoutUrl));
+        } catch (Exception ex) {
+            return ResponseEntity.status(500).body("Error: " + ex.getMessage());
+        }
+    }
+ 
+}

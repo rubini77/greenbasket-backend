@@ -1,0 +1,203 @@
+package com.hcl.ecommerce.payload;
+
+
+
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+
+
+class DtoTest {
+
+
+
+  @Test
+
+  void testCartItemRequestDTO() {
+
+    CartItemRequestDTO dto = new CartItemRequestDTO();
+
+    dto.setProductId(1L);
+
+    dto.setQuantity(2);
+
+     
+
+    assertEquals(1L, dto.getProductId());
+
+    assertEquals(2, dto.getQuantity());
+
+  }
+
+
+
+  @Test
+
+  void testCartItemResponseDTO() {
+
+    CartItemResponseDTO dto = new CartItemResponseDTO();
+
+    dto.setCartItemId(1L);
+
+    dto.setProduct("Test Product");
+
+    dto.setQuantity(3);
+
+    dto.setProductPrice(100.0);
+
+    dto.setDiscount(10.0);
+
+     
+
+    assertEquals(1L, dto.getCartItemId());
+
+    assertEquals("Test Product", dto.getProductName());
+
+    assertEquals(3, dto.getQuantity());
+
+    assertEquals(100.0, dto.getProductPrice());
+
+    assertEquals(10.0, dto.getDiscount());
+
+  }
+
+
+
+  @Test
+
+  void testLoginRequestDTO() {
+
+    LoginRequestDTO dto = new LoginRequestDTO();
+
+    dto.setUsername("testuser");
+
+    dto.setPassword("password");
+
+     
+
+    assertEquals("testuser", dto.getUsername());
+
+    assertEquals("password", dto.getPassword());
+
+  }
+
+
+
+  @Test
+
+  void testLoginResponseDTO() {
+
+    LoginResponseDTO dto = new LoginResponseDTO();
+
+    dto.setToken("jwt-token");
+
+    dto.setUsername("testuser");
+
+    dto.setEmail("test@email.com");
+
+    dto.setRoles(new String[]{"ROLE_USER"});
+
+     
+
+    assertEquals("jwt-token", dto.getToken());
+
+    assertEquals("testuser", dto.getUsername());
+
+    assertEquals("test@email.com", dto.getEmail());
+
+    assertArrayEquals(new String[]{"ROLE_USER"}, dto.getRoles());
+
+  }
+
+
+
+  @Test
+
+  void testOrderRequestDTO() {
+
+    OrderRequestDTO dto = new OrderRequestDTO();
+
+    dto.setAddress("Test Address");
+
+    dto.setEmail("test@email.com");
+
+     
+
+    assertEquals("Test Address", dto.getAddress());
+
+    assertEquals("test@email.com", dto.getEmail());
+
+  }
+
+
+
+  @Test
+
+  void testPaymentDTO() {
+
+    PaymentDTO dto = new PaymentDTO();
+
+    dto.setPaymentId(1L);
+
+    dto.setAmount(100.0);
+
+    dto.setCurrency("USD");
+
+    dto.setCustomerEmail("test@email.com");
+
+    dto.setCustomerName("Test Customer");
+
+    dto.setDescription("Test Payment");
+
+    dto.setPaymentMethod("CARD");
+
+    dto.setStatus("SUCCESS");
+
+     
+
+    assertEquals(1L, dto.getPaymentId());
+
+    assertEquals(100.0, dto.getAmount());
+
+    assertEquals("USD", dto.getCurrency());
+
+    assertEquals("test@email.com", dto.getCustomerEmail());
+
+    assertEquals("Test Customer", dto.getCustomerName());
+
+    assertEquals("Test Payment", dto.getDescription());
+
+    assertEquals("CARD", dto.getPaymentMethod());
+
+    assertEquals("SUCCESS", dto.getStatus());
+
+  }
+
+
+
+  @Test
+
+  void testStripePaymentDTO() {
+
+    StripePaymentDTO dto = new StripePaymentDTO();
+
+    dto.setAmount(100L);
+
+    dto.setCurrency("usd");
+
+    dto.setPaymentMethodType("card");
+
+     
+
+    assertEquals(100L, dto.getAmount());
+
+    assertEquals("usd", dto.getCurrency());
+
+    assertEquals("card", dto.getPaymentMethodType());
+
+  }
+
+}
+
+Privacy Terms Contact Us About

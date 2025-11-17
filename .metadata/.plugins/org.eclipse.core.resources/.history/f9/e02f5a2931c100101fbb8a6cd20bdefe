@@ -1,0 +1,34 @@
+package com.hcl.ecommerce.payload;
+
+
+public class OrderRequestDTO {
+    private String address;
+    private PaymentRequestDTO payment;
+	public OrderRequestDTO() {
+		super();
+		// TODO Auto-generated constructor stub
+	}
+	public OrderRequestDTO(String address, PaymentRequestDTO payment) {
+		super();
+		this.address = address;
+		this.payment = payment;
+	}
+	public String getAddress() {
+		return address;
+	}
+	public void setAddress(String address) {
+		this.address = address;
+	}
+	public PaymentRequestDTO getPayment() {
+		return payment;
+	}
+	public void setPayment(PaymentRequestDTO payment) {
+		this.payment = payment;
+	}
+	@Override
+	public String toString() {
+		return "OrderRequestDTO [address=" + address + ", payment=" + payment + "]";
+	}
+    
+    
+}

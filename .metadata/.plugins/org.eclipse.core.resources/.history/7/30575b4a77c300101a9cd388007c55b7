@@ -1,0 +1,47 @@
+package com.hcl.ecommerce.client;
+
+
+
+import org.springframework.cloud.openfeign.FeignClient;
+
+import org.springframework.web.bind.annotation.GetMapping;
+
+import org.springframework.web.bind.annotation.PathVariable;
+
+
+
+@FeignClient(name = "STOCK-SERVICE", fallback = StockClientFallback.class)
+
+public interface StockClient {
+
+    
+
+    @GetMapping("/api/stock/random/{startIndex}")
+
+    int generateRandomStockValue(@PathVariable int startIndex);
+
+}
+
+
+
+// Fallback implementation
+
+@Component
+
+public class StockClientFallback implements StockClient {
+
+    
+
+    @Override
+
+    public int generateRandomStockValue(int startIndex) {
+
+        System.out.println("⚠️ Stock service unavailable, using fallback stock value");
+
+        // Return a safe default stock value
+
+        return Math.max(startIndex, 20) + 10;
+
+    }
+
+}

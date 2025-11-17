@@ -1,0 +1,41 @@
+spring.application.name=api-gateway-service
+
+server.port = 8080
+
+
+eureka.client.service-url.defaultZone = http://localhost:8761/eureka
+eureka.instance.hostname=localhost
+eureka.instance.prefer-ip-address=true
+
+spring.cloud.gateway.server.webflux.routes[0].id = product-service
+spring.cloud.gateway.server.webflux.routes[0].uri = lb://PRODUCT-SERVICE
+spring.cloud.gateway.server.webflux.routes[0].predicates[0] = Path=/product-service/v3/api-docs/**,/api/products/**
+
+
+spring.cloud.gateway.server.webflux.routes[1].id = stock-service
+spring.cloud.gateway.server.webflux.routes[1].uri = lb://STOCK-SERVICE
+spring.cloud.gateway.server.webflux.routes[1].predicates[0]=Path=/stock-service/v3/api-docs/**,/api/orders/**,/api/carts/**,/api/products/**
+
+spring.cloud.gateway.server.webflux.routes[2].id = ecommerce
+spring.cloud.gateway.server.webflux.routes[2].uri = lb://ECOMMERCE
+spring.cloud.gateway.server.webflux.routes[2].predicates[0]=Path=/ecommerce/v3/api-docs/**,/api/users/**,/api/public/**,/api/admin/**,/api/auth/**,/api/users/**
+
+#spring.security.basic.enabled=false
+
+
+
+
+springdoc.api-docs.enabled=true
+springdoc.swagger-ui.enabled=true
+
+springdoc.swagger-ui.path=/swagger-ui.html
+springdoc.swagger-ui.config-url=/v3/api-docs/swagger-config
+
+springdoc.swagger-ui.urls[0].name=product-service
+springdoc.swagger-ui.urls[0].url=/product-service/v3/api-docs
+
+springdoc.swagger-ui.urls[1].name=order-service
+springdoc.swagger-ui.urls[1].url=/order-service/v3/api-docs
+
+springdoc.swagger-ui.urls[2].name=user-service
+springdoc.swagger-ui.urls[2].url=/user-service/v3/api-docs

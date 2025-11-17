@@ -1,0 +1,11 @@
+package com.hcl.ecommerce.service;
+
+import com.hcl.ecommerce.payload.OrderResponseDTO;
+import com.hcl.ecommerce.payload.PaymentRequestDTO;
+
+import jakarta.transaction.Transactional;
+
+public interface OrderService {
+	@Transactional
+	OrderResponseDTO placeOrder(String email, String address, PaymentDTO paymentRequest);
+}

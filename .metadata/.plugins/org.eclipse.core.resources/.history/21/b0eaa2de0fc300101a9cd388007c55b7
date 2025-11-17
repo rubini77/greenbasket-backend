@@ -1,0 +1,334 @@
+package com.hcl.ecommerce.service.impl;
+
+
+
+import com.hcl.ecommerce.entity.Cart;
+
+import com.hcl.ecommerce.entity.CartItem;
+
+import com.hcl.ecommerce.entity.Product;
+
+import com.hcl.ecommerce.entity.User;
+
+import com.hcl.ecommerce.exception.ResourceNotFoundException;
+
+import com.hcl.ecommerce.payload.CartItemRequestDTO;
+
+import com.hcl.ecommerce.payload.CartItemResponseDTO;
+
+import com.hcl.ecommerce.repository.CartItemRepository;
+
+import com.hcl.ecommerce.repository.CartRepository;
+
+import com.hcl.ecommerce.repository.ProductRepository;
+
+import com.hcl.ecommerce.repository.UserRepository;
+
+import com.hcl.ecommerce.util.CartItemConverter;
+
+import org.junit.jupiter.api.BeforeEach;
+
+import org.junit.jupiter.api.Test;
+
+import org.junit.jupiter.api.extension.ExtendWith;
+
+import org.mockito.InjectMocks;
+
+import org.mockito.Mock;
+
+import org.mockito.junit.jupiter.MockitoExtension;
+
+
+
+import java.util.List;
+
+import java.util.Optional;
+
+
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import static org.mockito.ArgumentMatchers.any;
+
+import static org.mockito.Mockito.*;
+
+
+
+@ExtendWith(MockitoExtension.class)
+
+class CartItemServiceImplTest {
+
+
+
+  @Mock
+
+  private CartItemRepository cartItemRepository;
+
+
+
+  @Mock
+
+  private CartRepository cartRepository;
+
+
+
+  @Mock
+
+  private ProductRepository productRepository;
+
+
+
+  @Mock
+
+  private UserRepository userRepository;
+
+
+
+  @Mock
+
+  private CartItemConverter cartItemConverter;
+
+
+
+  @InjectMocks
+
+  private CartItemServiceImpl cartItemService;
+
+
+
+  private User user;
+
+  private Cart cart;
+
+  private Product product;
+
+  private CartItem cartItem;
+
+  private CartItemRequestDTO cartItemRequestDTO;
+
+  private CartItemResponseDTO cartItemResponseDTO;
+
+
+
+  @BeforeEach
+
+  void setUp() {
+
+    user = new User();
+
+    user.setUserId(1L);
+
+    user.setUserName("testuser");
+
+
+
+    cart = new Cart();
+
+    cart.setId(1L);
+
+    cart.setUser(user);
+
+
+
+    product = new Product();
+
+    product.setId(1L);
+
+    product.setProductName("Test Product");
+
+    product.setPrice(100.0);
+
+    product.setDiscount(10.0);
+
+    product.setSpecialPrice(90.0);
+
+
+
+    cartItem = new CartItem();
+
+    cartItem.setCartItemId(1L);
+
+    cartItem.setCart(cart);
+
+    cartItem.setProduct(product);
+
+    cartItem.setQuantity(2);
+
+    cartItem.setProductPrice(100.0);
+
+    cartItem.setDiscount(10.0);
+
+
+
+    cartItemRequestDTO = new CartItemRequestDTO();
+
+    cartItemRequestDTO.setProductId(1L);
+
+    cartItemRequestDTO.setQuantity(2);
+
+
+
+    cartItemResponseDTO = new CartItemResponseDTO();
+
+    cartItemResponseDTO.setCartItemId(1L);
+
+    cartItemResponseDTO.setQuantity(2);
+
+  }
+
+
+
+  @Test
+
+  void testAddItemToCart() {
+
+    when(userRepository.findByUserName("testuser")).thenReturn(Optional.of(user));
+
+    when(cartRepository.findByUserId(1L)).thenReturn(Optional.of(cart));
+
+    when(productRepository.findById(1L)).thenReturn(Optional.of(product));
+
+    when(cartItemRepository.findCartItemByProductIdAndCartId(1L, 1L)).thenReturn(null);
+
+    when(cartItemRepository.save(any(CartItem.class))).thenReturn(cartItem);
+
+    when(cartItemConverter.convertToDTO(any(CartItem.class))).thenReturn(cartItemResponseDTO);
+
+
+
+    CartItemResponseDTO result = cartItemService.addItemToCart("testuser", cartItemRequestDTO);
+
+
+
+    assertNotNull(result);
+
+    assertEquals(1L, result.getCartItemId());
+
+    assertEquals(2, result.getQuantity());
+
+
+
+    verify(cartItemRepository, times(1)).save(any(CartItem.class));
+
+  }
+
+
+
+  @Test
+
+  void testAddItemToCart_UserNotFound() {
+
+    when(userRepository.findByUserName("testuser")).thenReturn(Optional.empty());
+
+
+
+    assertThrows(ResourceNotFoundException.class, () -> {
+
+      cartItemService.addItemToCart("testuser", cartItemRequestDTO);
+
+    });
+
+  }
+
+
+
+  @Test
+
+  void testGetCartItems() {
+
+    when(userRepository.findByUserName("testuser")).thenReturn(Optional.of(user));
+
+    when(cartRepository.findByUserId(1L)).thenReturn(Optional.of(cart));
+
+    when(cartItemRepository.findByCartId(1L)).thenReturn(List.of(cartItem));
+
+    when(cartItemConverter.convertToDTO(cartItem)).thenReturn(cartItemResponseDTO);
+
+
+
+    List<CartItemResponseDTO> result = cartItemService.getCartItems("testuser");
+
+
+
+    assertNotNull(result);
+
+    assertFalse(result.isEmpty());
+
+    assertEquals(1, result.size());
+
+  }
+
+
+
+  @Test
+
+  void testUpdateCartItemQuantity() {
+
+    when(cartItemRepository.findById(1L)).thenReturn(Optional.of(cartItem));
+
+    when(cartItemRepository.save(any(CartItem.class))).thenReturn(cartItem);
+
+    when(cartItemConverter.convertToDTO(any(CartItem.class))).thenReturn(cartItemResponseDTO);
+
+
+
+    CartItemResponseDTO result = cartItemService.updateCartItemQuantity(1L, 5);
+
+
+
+    assertNotNull(result);
+
+    assertEquals(1L, result.getCartItemId());
+
+
+
+    verify(cartItemRepository, times(1)).save(any(CartItem.class));
+
+  }
+
+
+
+  @Test
+
+  void testRemoveItemFromCart() {
+
+    when(cartItemRepository.findById(1L)).thenReturn(Optional.of(cartItem));
+
+    doNothing().when(cartItemRepository).delete(cartItem);
+
+
+
+    cartItemService.removeItemFromCart(1L);
+
+
+
+    verify(cartItemRepository, times(1)).delete(cartItem);
+
+  }
+
+
+
+  @Test
+
+  void testClearCart() {
+
+    when(userRepository.findByUserName("testuser")).thenReturn(Optional.of(user));
+
+    when(cartRepository.findByUserId(1L)).thenReturn(Optional.of(cart));
+
+    when(cartItemRepository.findByCartId(1L)).thenReturn(List.of(cartItem));
+
+    doNothing().when(cartItemRepository).deleteAll(anyList());
+
+
+
+    cartItemService.clearCart("testuser");
+
+
+
+    verify(cartItemRepository, times(1)).deleteAll(anyList());
+
+  }
+
+}
+

@@ -1,0 +1,5 @@
+package com.hcl.ecommerce.payload;
+
+public class StripePaymentDTO {
+
+}

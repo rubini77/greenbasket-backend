@@ -1,0 +1,65 @@
+package com.hcl.ecommerce.service.impl;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.hcl.ecommerce.entity.Cart;
+import com.hcl.ecommerce.entity.User;
+import com.hcl.ecommerce.exception.ResourceNotFoundException;
+import com.hcl.ecommerce.payload.CartRequestDTO;
+import com.hcl.ecommerce.payload.CartResponseDTO;
+import com.hcl.ecommerce.repository.CartRepository;
+import com.hcl.ecommerce.repository.UserRepository;
+import com.hcl.ecommerce.service.CartService;
+import com.hcl.ecommerce.util.CartConverter;
+
+@Service
+public class CartServiceImpl implements CartService {
+
+	@Autowired
+	private CartConverter cartConverter;
+
+	@Autowired
+	private CartRepository cartRepository;
+
+	@Autowired
+	private UserRepository userRepository;
+
+//	public CartResponseDTO createCart(CartRequestDTO cartRequest) {
+//		User user = userRepository.findById(cartRequest.getUserId())
+//				.orElseThrow(() -> new ResourceNotFoundException("User", "id", cartRequest.getUserId()));
+//
+//		Cart cart = new Cart();
+//		cart.setUser(user);
+//		cart.setTotalPrice(0.0);
+//		
+//		user.setCart(cart);
+//		userRepository.save(user);
+//
+//		
+//		return cartConverter.convertToResponseDto(cart);
+//	}
+	
+	@Override
+	public CartResponseDTO getCartById(Long cartId) {
+		Cart cart = cartRepository.findById(cartId)
+				.orElseThrow(() -> new ResourceNotFoundException("Cart", "cartId", cartId));
+		return cartConverter.convertToResponseDto(cart);
+	}
+	
+	@Override
+	public List<CartResponseDTO> getAllCarts() {
+		List<CartResponseDTO> carts = cartRepository.findAll().stream().map(cartConverter::convertToResponseDto)
+				.toList();
+		return carts;
+	}
+
+	@Override
+	public void deleteCart(Long cartId) {
+		cartRepository.findById(cartId).orElseThrow(() -> new ResourceNotFoundException("Cart", "cartId", cartId));
+		cartRepository.deleteById(cartId);
+		System.out.println("Cart with id: " + cartId + " deleted successfully!");
+	}
+}

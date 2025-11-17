@@ -1,0 +1,5 @@
+package com.hcltech.apigatewayservice.config;
+
+public class CorsConfig {
+
+}
